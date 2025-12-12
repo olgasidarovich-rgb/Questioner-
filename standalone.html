@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Relation Survey</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+          'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        background-color: #f5f5f5;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+      }
+
+      .modal-container {
+        width: 100%;
+        max-width: 600px;
+        padding: 20px;
+      }
+
+      .modal-content {
+        background-color: white;
+        border-radius: 12px;
+        padding: 32px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .modal-question {
+        font-size: 18px;
+        font-weight: bold;
+        color: #000;
+        margin: 0 0 24px 0;
+      }
+
+      .radio-group {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .radio-option {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        font-size: 16px;
+        color: #000;
+      }
+
+      .radio-option input[type="radio"] {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        accent-color: #0066cc;
+      }
+
+      .radio-option span {
+        user-select: none;
+      }
+
+      .other-input {
+        width: 100%;
+        padding: 12px;
+        margin-top: 8px;
+        margin-bottom: 24px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        background-color: #f5f5f5;
+        font-size: 16px;
+        box-sizing: border-box;
+      }
+
+      .other-input:focus {
+        outline: none;
+        border-color: #0066cc;
+        background-color: #fff;
+      }
+
+      .progress-section {
+        margin: 32px 0;
+      }
+
+      .progress-label {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 8px;
+      }
+
+      .progress-bar-container {
+        width: 100%;
+        height: 8px;
+        background-color: #e0e0e0;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+
+      .progress-bar-fill {
+        height: 100%;
+        background-color: #0066cc;
+        border-radius: 4px;
+        transition: width 0.3s ease;
+      }
+
+      .modal-buttons {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 32px;
+      }
+
+      .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .btn-next {
+        background-color: #4da6ff;
+        color: white;
+      }
+
+      .btn-next:hover {
+        background-color: #3399ff;
+      }
+
+      .btn-close {
+        background-color: transparent;
+        color: #4da6ff;
+        border: 1px solid #4da6ff;
+      }
+
+      .btn-close:hover {
+        background-color: #f0f8ff;
+      }
+
+      .btn-restart {
+        background-color: #0066cc;
+        color: white;
+      }
+
+      .btn-restart:hover {
+        background-color: #0052a3;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState } = React;
+
+      function Modal({ onClose }) {
+        const [selectedRelation, setSelectedRelation] = useState('');
+        const [otherRelation, setOtherRelation] = useState('');
+        const progress = 10; // 5-10% as shown in screenshot
+
+        const handleRelationChange = (value) => {
+          setSelectedRelation(value);
+          if (value !== 'other') {
+            setOtherRelation('');
+          }
+        };
+
+        const handleNext = () => {
+          // Handle next step logic here
+          console.log('Selected relation:', selectedRelation);
+          if (selectedRelation === 'other') {
+            console.log('Other relation:', otherRelation);
+          }
+        };
+
+        const handleRestart = () => {
+          setSelectedRelation('');
+          setOtherRelation('');
+        };
+
+        return (
+          <div className="modal-overlay">
+            <div className="modal-container">
+              <div className="modal-content">
+                <h2 className="modal-question">
+                  * Which of the following best describes your relation to this topic?
+                </h2>
+                
+                <div className="radio-group">
+                  <label className="radio-option">
+                    <input
+                      type="radio"
+                      name="relation"
+                      value="development"
+                      checked={selectedRelation === 'development'}
+                      onChange={() => handleRelationChange('development')}
+                    />
+                    <span>Development</span>
+                  </label>
+                  
+                  <label className="radio-option">
+                    <input
+                      type="radio"
+                      name="relation"
+                      value="customer"
+                      checked={selectedRelation === 'customer'}
+                      onChange={() => handleRelationChange('customer')}
+                    />
+                    <span>Customer</span>
+                  </label>
+                  
+                  <label className="radio-option">
+                    <input
+                      type="radio"
+                      name="relation"
+                      value="partners"
+                      checked={selectedRelation === 'partners'}
+                      onChange={() => handleRelationChange('partners')}
+                    />
+                    <span>Partners</span>
+                  </label>
+                  
+                  <label className="radio-option">
+                    <input
+                      type="radio"
+                      name="relation"
+                      value="other"
+                      checked={selectedRelation === 'other'}
+                      onChange={() => handleRelationChange('other')}
+                    />
+                    <span>Other relationship</span>
+                  </label>
+                </div>
+
+                {selectedRelation === 'other' && (
+                  <input
+                    type="text"
+                    className="other-input"
+                    placeholder=""
+                    value={otherRelation}
+                    onChange={(e) => setOtherRelation(e.target.value)}
+                  />
+                )}
+
+                <div className="progress-section">
+                  <div className="progress-label">Progress</div>
+                  <div className="progress-bar-container">
+                    <div 
+                      className="progress-bar-fill" 
+                      style={{ width: `${progress}%` }}
+                    ></div>
+                  </div>
+                </div>
+
+                <div className="modal-buttons">
+                  <button className="btn btn-next" onClick={handleNext}>
+                    Next
+                  </button>
+                  <button className="btn btn-close" onClick={onClose}>
+                    Close Preview
+                  </button>
+                  <button className="btn btn-restart" onClick={handleRestart}>
+                    Restart
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      function App() {
+        const [isModalOpen, setIsModalOpen] = useState(true);
+
+        const handleCloseModal = () => {
+          setIsModalOpen(false);
+        };
+
+        return (
+          <div className="app">
+            {isModalOpen && <Modal onClose={handleCloseModal} />}
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
+
